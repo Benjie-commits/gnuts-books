@@ -136,7 +136,7 @@ details summary{cursor:pointer;font-family:var(--display);font-size:1.1rem;font-
       <label>Amount (type 150k or 150000)<input id="f-amt" inputmode="text" placeholder="150k" required autocomplete="off"></label>
       <label>Note (optional)<input id="f-note" placeholder="e.g. sent to caretaker" autocomplete="off"></label>
       <label id="shot-wrap">Transaction screenshot<input id="f-shot" type="file" accept="image/*"></label>
-      <div><button class="btn" id="f-go" type="submit">Add payment</button></div>
+      <div><button class="btn" id="f-go" type="submit">Add payment</button> <button class="btn ghost" id="f-cancel" type="button" hidden>Cancel</button></div>
       <div class="wide note" id="f-msg" role="status"></div>
     </form>
   </section>
@@ -363,7 +363,7 @@ function renderBooks(){
       <div class="what">${esc(p.item)}<span class="tag">${PH[p.phase]?PH[p.phase][0]:''}</span>
         <small>${esc(names[p.by] || '')}${p.note ? ' · ' + esc(p.note) : ''}</small></div>
       <div class="amt">${p.shot ? `<img class="thumb" src="${esc(p.shot)}" alt="Screenshot" loading="lazy" style="cursor:zoom-in"> ` : ''}${fmt(p.amount)}</div>
-      <div>${delBtn('payments', p.id, ro)}</div>
+      <div>${ro ? '' : `<button class="btn ghost" type="button" data-edit="${esc(p.id)}">Edit</button> `}${delBtn('payments', p.id, ro)}</div>
     </div>`).join('') :
     `<div class="empty">No payments${filter==='all'?' yet. Add the first one above, with a screenshot if you have it.':' in this phase yet.'}</div>`;
 
@@ -445,7 +445,9 @@ async function saveSeason(patch){
 const fail = (el, err, what) => { el.textContent = `Could not ${what} (${err.code || 'error'}). Check that you signed in with an allowed email.`; };
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-phase],[data-chip],[data-del],[data-tab],[data-season],[data-back],#close-btn'); if (!t) return;
+  const t = e.target.closest('[data-phase],[data-chip],[data-del],[data-edit],[data-tab],[data-season],[data-back],#close-btn'); if (!t) return;
+  if (t.dataset.edit) { startEdit(t.dataset.edit); return; }
+  if (t.dataset.season || t.dataset.back) stopEdit();
   if (t.dataset.back) { e.preventDefault(); viewId = null; render(); return; }
   if (t.dataset.tab) { tab = t.dataset.tab; history.replaceState(null, '', '#' + tab); render(); return; }
   if (t.dataset.season) { viewId = t.dataset.season === curId ? null : t.dataset.season; filter = 'all'; render(); window.scrollTo({top:0}); return; }
@@ -471,6 +473,27 @@ document.addEventListener('click', async e => {
   try { await db.collection(col).doc(id).delete(); } catch (err) { $('#status').textContent = 'Could not delete: ' + (err.code || 'error'); }
 });
 
+let editing = null;
+function startEdit(id){
+  const p = payments.find(x => x.id === id); if (!p) return;
+  editing = id;
+  const v = {'#f-date':p.date, '#f-phase':p.phase, '#f-item':p.item, '#f-by':p.by, '#f-amt':p.amount, '#f-note':p.note || ''};
+  Object.entries(v).forEach(([s, val]) => $(s).value = val);
+  $('#f-shot').value = '';
+  $('#f-go').textContent = 'Save changes'; $('#f-cancel').hidden = false;
+  $('#f-msg').textContent = 'Editing this entry. Choose a screenshot only to replace the old one.';
+  $('#form').scrollIntoView({behavior:'smooth'});
+}
+function stopEdit(){
+  if (!editing) return;
+  editing = null;
+  ['#f-item','#f-amt','#f-note','#f-shot','#f-msg'].forEach(s => $(s).value = '');
+  $('#f-msg').textContent = '';
+  $('#f-date').value = new Date().toLocaleDateString('en-CA');
+  $('#f-go').textContent = 'Add payment'; $('#f-cancel').hidden = true;
+}
+$('#f-cancel').addEventListener('click', stopEdit);
+
 $('#form').addEventListener('submit', async e => {
   e.preventDefault();
   const msg = $('#f-msg'), btn = $('#f-go');
@@ -481,10 +504,14 @@ $('#form').addEventListener('submit', async e => {
     let shot = null;
     const file = $('#f-shot').files[0];
     if (file) shot = await shrink(file);
-    await db.collection('payments').add({
-      season: sid(), date: $('#f-date').value, phase: +$('#f-phase').value, item: $('#f-item').value.trim(),
-      by: $('#f-by').value, amount, note: $('#f-note').value.trim(), shot, createdAt: Date.now()
-    });
+    const data = {date: $('#f-date').value, phase: +$('#f-phase').value, item: $('#f-item').value.trim(),
+      by: $('#f-by').value, amount, note: $('#f-note').value.trim()};
+    if (editing) {
+      await db.collection('payments').doc(editing).update(shot ? {...data, shot} : data);
+      stopEdit(); msg.textContent = 'Saved.';
+      return;
+    }
+    await db.collection('payments').add({...data, season: sid(), shot, createdAt: Date.now()});
     lsSet('by', $('#f-by').value);
     ['#f-item','#f-amt','#f-note','#f-shot'].forEach(s => $(s).value = '');
     msg.textContent = 'Added.';
