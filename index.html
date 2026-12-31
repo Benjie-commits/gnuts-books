@@ -1,0 +1,588 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Groundnut Books</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: deep green masthead with the headline numbers and two tabs (Season books, Bank); below it season setup, four phase cards that double as filters, forms, ledgers. */
+:root{
+  --bg:#eef2ec; --surface:#fbfcf9; --ink:#16231c; --muted:#5a6b60; --line:#d3dcd1;
+  --primary:#1d4a37; --on-primary:#f3f7f1; --band:#1d4a37; --on-band:#eef3ea; --band-muted:#a9c2b3;
+  --accent:#d6a21e; --accent-soft:#f5e8bd; --accent-ink:#5e4505;
+  --danger:#9c3b2a; --good:#1d6b45;
+  --display:'Fraunces',Georgia,serif; --body:'Instrument Sans',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1713; --surface:#15231c; --ink:#e6eee8; --muted:#93a89b; --line:#26403a;
+  --primary:#52a07c; --on-primary:#0a140f; --band:#14291f; --on-band:#e9f1ec; --band-muted:#8fae9d;
+  --accent:#e3b53f; --accent-soft:#3a3115; --accent-ink:#f0d27a; --danger:#e08a77; --good:#6fc79b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1713; --surface:#15231c; --ink:#e6eee8; --muted:#93a89b; --line:#26403a;
+  --primary:#52a07c; --on-primary:#0a140f; --band:#14291f; --on-band:#e9f1ec; --band-muted:#8fae9d;
+  --accent:#e3b53f; --accent-soft:#3a3115; --accent-ink:#f0d27a; --danger:#e08a77; --good:#6fc79b; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
+.band{background:var(--band);color:var(--on-band);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:26px}
+.band h1{font-size:clamp(1.6rem,4vw,2.2rem)}
+.eyebrow{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--band-muted)}
+.tabs{display:flex;gap:8px;margin-top:16px}
+.tab{all:unset;cursor:pointer;padding:6px 16px;border-radius:999px;border:1px solid var(--band-muted);color:var(--on-band);font-size:.9rem}
+.tab[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#2a1f00;font-weight:600}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 28px;margin-top:20px}
+.hero>div{min-width:0}
+.big{font-family:var(--display);font-size:clamp(1.4rem,3.6vw,1.9rem);font-weight:600;line-height:1.15}
+.big small{font-size:.8rem;font-family:var(--body);color:var(--band-muted);font-weight:400;margin-right:4px}
+.settle{margin-top:22px;display:inline-block;background:var(--accent);color:#2a1f00;border-radius:6px;padding:8px 14px;font-weight:600}
+main{padding-block:24px 56px;display:grid;gap:28px}
+section{min-width:0}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sec-h h2{font-size:1.25rem}
+.muted{color:var(--muted)}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.phase{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px;min-width:0;align-content:start}
+.phase:hover{border-color:var(--primary)}
+.phase:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.tab:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.phase[aria-pressed="true"]{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}
+.phase h3{font-size:1.05rem}
+.phase .nums{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.9rem}
+.track{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.fill{height:100%;background:var(--primary)}
+.fill.over{background:var(--accent)}
+.split{font-size:.85rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{all:unset;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 14px;font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+form.inline{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+form.inline input{width:130px}
+label{display:grid;gap:4px;font-size:.8rem;color:var(--muted);min-width:0}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0;width:100%}
+input:disabled{opacity:.6}
+.btn{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:6px;padding:9px 16px;background:var(--primary);color:var(--on-primary)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.warn{background:var(--accent);color:#2a1f00}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500;padding:4px 10px;font-size:.8rem}
+.btn.ghost.armed{color:var(--danger);border-color:var(--danger)}
+.wide{grid-column:1/-1}
+.seasoncard{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
+.seasoncard h2{font-size:1.4rem}
+.pill{display:inline-block;font-family:var(--body);font-size:.72rem;font-weight:600;border-radius:999px;padding:2px 10px;vertical-align:middle;margin-left:8px;background:var(--accent-soft);color:var(--accent-ink)}
+.pill.closed{background:var(--line);color:var(--muted)}
+.row{display:grid;grid-template-columns:90px 1fr auto auto;gap:6px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .what{min-width:0;overflow-wrap:anywhere}
+.row .what small{display:block;color:var(--muted)}
+.amt{font-weight:600;text-align:right}
+.amt.neg{color:var(--danger)}
+.tag{display:inline-block;font-size:.72rem;border-radius:4px;padding:1px 7px;margin-left:6px;background:var(--accent-soft);color:var(--accent-ink)}
+.thumb{width:38px;height:38px;object-fit:cover;border-radius:5px;border:1px solid var(--line);vertical-align:middle}
+.empty{padding:22px 4px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:16px}
+.stat .eyebrow{color:var(--muted)}
+.stat .v{font-family:var(--display);font-size:1.35rem;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--line)}
+th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
+td.n,th.n{text-align:right}
+.scroll{overflow-x:auto}
+details summary{cursor:pointer;font-family:var(--display);font-size:1.1rem;font-weight:600}
+.note{font-size:.85rem;color:var(--muted)}
+.balances{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+@media (max-width:560px){.row{grid-template-columns:1fr auto}.row .date{grid-column:1/-1;font-size:.8rem;color:var(--muted)}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="eyebrow">Season books &middot; amounts in UGX</div>
+  <h1>Groundnut Books</h1>
+  <div class="tabs">
+    <button class="tab" data-tab="books" aria-pressed="true">Season books</button>
+    <button class="tab" data-tab="bank" aria-pressed="false">Bank</button>
+  </div>
+  <div class="hero" id="hero"></div>
+  <div class="settle" id="settle" hidden></div>
+</div></div>
+
+<div class="wrap">
+<main id="view-books">
+  <section>
+    <div class="card seasoncard">
+      <div>
+        <h2 id="s-name">Season</h2>
+        <div class="note" id="s-note"></div>
+      </div>
+      <form class="inline" id="acres-form">
+        <label>Land used this season (acres)<input id="s-acres" inputmode="decimal" placeholder="e.g. 2"></label>
+        <button class="btn" type="submit" id="s-acres-go">Save</button>
+      </form>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Phases</h2><span class="muted" id="status">Loading the books…</span></div>
+    <div class="phases" id="phases"></div>
+  </section>
+
+  <section id="pay-sec">
+    <div class="sec-h"><h2>Record a payment</h2></div>
+    <form class="card" id="form">
+      <label>Date<input id="f-date" type="date" required></label>
+      <label>Phase<select id="f-phase"><option value="1">Phase 1 · Setting up</option><option value="2">Phase 2 · Fumigation &amp; weeding</option><option value="3">Phase 3 · Harvest</option><option value="4">Phase 4 · Selling costs</option></select></label>
+      <label>What for<input id="f-item" list="items" placeholder="e.g. Fumigation" required autocomplete="off"><datalist id="items"></datalist></label>
+      <label>Paid by<select id="f-by"></select></label>
+      <label>Amount (type 150k or 150000)<input id="f-amt" inputmode="text" placeholder="150k" required autocomplete="off"></label>
+      <label>Note (optional)<input id="f-note" placeholder="e.g. sent to caretaker" autocomplete="off"></label>
+      <label id="shot-wrap">Transaction screenshot<input id="f-shot" type="file" accept="image/*"></label>
+      <div><button class="btn" id="f-go" type="submit">Add payment</button></div>
+      <div class="wide note" id="f-msg" role="status"></div>
+    </form>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Ledger</h2><span class="muted" id="ledger-sum"></span></div>
+    <div class="chips" id="chips"></div>
+    <div class="card" id="ledger"></div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Phase 4 &middot; Selling</h2><span class="muted" id="sell-sum"></span></div>
+    <div class="card">
+      <div class="stats" id="sell-stats"></div>
+      <form class="inline" id="yield-form">
+        <label>Total yield (tons)<input id="y-tons" inputmode="decimal" placeholder="e.g. 1.2"></label>
+        <button class="btn" type="submit" id="y-go">Save yield</button>
+      </form>
+    </div>
+    <div class="card" id="sale-card" style="margin-top:14px">
+      <form id="sale-form">
+        <label>Date<input id="s-date" type="date" required></label>
+        <label>Kilograms sold<input id="s-kg" inputmode="decimal" placeholder="e.g. 500" required></label>
+        <label>Price per kg (UGX)<input id="s-price" inputmode="text" placeholder="e.g. 4k or 4200" required autocomplete="off"></label>
+        <label>Buyer (optional)<input id="s-buyer" autocomplete="off"></label>
+        <div><button class="btn" id="s-go" type="submit">Add sale</button></div>
+        <div class="wide note" id="s-msg" role="status"></div>
+      </form>
+    </div>
+    <div class="card" id="sales" style="margin-top:14px"></div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Finish the season</h2></div>
+    <div class="card">
+      <p class="note" style="margin-top:0" id="close-note"></p>
+      <button class="btn warn" id="close-btn" type="button">Close this season</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>All seasons</h2></div>
+    <div class="card scroll" id="seasons"></div>
+  </section>
+
+  <section>
+    <details class="card">
+      <summary>Estimates from the notebook</summary>
+      <p class="note">Rough planning figures. The real contribution is half of whatever the caretaker says is needed at the time.</p>
+      <div class="scroll" id="estimates"></div>
+    </details>
+  </section>
+
+  <section>
+    <details class="card">
+      <summary>Partner names</summary>
+      <form id="names-form" style="margin-top:12px">
+        <label>Partner 1<input id="n-a" required></label>
+        <label>Partner 2<input id="n-b" required></label>
+        <div><button class="btn" type="submit">Save names</button></div>
+      </form>
+    </details>
+  </section>
+</main>
+
+<main id="view-bank" hidden>
+  <section>
+    <div class="sec-h"><h2>Record a bank movement</h2></div>
+    <form class="card" id="bank-form">
+      <label>Date<input id="b-date" type="date" required></label>
+      <label>What happened<select id="b-type">
+        <option value="deposit">Deposit into bank</option>
+        <option value="withdraw">Withdrawal from bank</option>
+        <option value="to-trust">Move from bank to unit trust</option>
+        <option value="from-trust">Move from unit trust to bank</option>
+        <option value="trust-gain">Unit trust gain or loss</option></select></label>
+      <label>Amount (use -5k for a loss)<input id="b-amt" placeholder="e.g. 500k" required autocomplete="off"></label>
+      <label>Note (optional)<input id="b-note" placeholder="e.g. Season 1 profit" autocomplete="off"></label>
+      <div><button class="btn" id="b-go" type="submit">Add</button></div>
+      <div class="wide note" id="b-msg" role="status"></div>
+    </form>
+  </section>
+  <section>
+    <div class="sec-h"><h2>History</h2><span class="muted" id="bank-sum"></span></div>
+    <div class="card" id="bank-list"></div>
+  </section>
+</main>
+</div>
+
+<div id="gate" style="position:fixed;inset:0;z-index:50;background:#fff;color:#000;display:flex;align-items:center;justify-content:center"><button id="signin" type="button" style="font:inherit;padding:12px 20px">Sign in with Google</button></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDNy61_IByVlDgiRZ7sjvEFzCdYs2aQ8UU",
+  authDomain: "gnuts-books.firebaseapp.com",
+  projectId: "gnuts-books",
+  storageBucket: "gnuts-books.firebasestorage.app",
+  messagingSenderId: "757279899417",
+  appId: "1:757279899417:web:b8a92ff4ecb7e147914f88",
+  measurementId: "G-8EP63HFK51"
+};
+firebase.initializeApp(firebaseConfig);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const num = n => (+n).toLocaleString('en-US', {maximumFractionDigits:2});
+const PH = {1:['Phase 1','Setting up'],2:['Phase 2','Fumigation & weeding'],3:['Phase 3','Harvest'],4:['Phase 4','Selling']};
+const BT = {deposit:['Deposit',1],withdraw:['Withdrawal',-1],'to-trust':['Bank → unit trust',0],'from-trust':['Unit trust → bank',0],'trust-gain':['Unit trust gain/loss',0]};
+
+let names = {a:'Benjamin', b:'Ally'}, payments = [], estimates = [], sales = [], bank = [], seasons = [];
+let curId = 's1', viewId = null, filter = 'all', armed = null, tab = 'books';
+let db = null, assets = null, canWrite = true;
+
+const sum = l => l.reduce((s,p) => s + (Number(p.amount)||0), 0);
+const paid = (l,who) => sum(l.filter(p => p.by === who));
+const sid = () => viewId || curId;
+const inS = x => (x.season || 's1') === sid();
+const saleTotal = s => (Number(s.kg)||0) * (Number(s.price)||0);
+function seasonList(){
+  const l = [...seasons];
+  if (!l.find(s => s.id === 's1')) l.push({id:'s1', name:'Season 1', status:'open', createdAt:1});
+  return l.sort((a,b) => (a.createdAt||0) - (b.createdAt||0));
+}
+const curSeason = () => seasonList().find(s => s.id === sid()) || {id:sid(), name:'Season', status:'open', createdAt:Date.now()};
+const isCurrent = () => sid() === curId;
+const readOnly = () => !canWrite || curSeason().status === 'closed';
+
+function settleText(l){
+  const d = (paid(l,'a') - paid(l,'b')) / 2;
+  if (Math.abs(d) < 0.5) return null;
+  return d > 0 ? `${names.b} owes ${names.a} UGX ${fmt(d)}` : `${names.a} owes ${names.b} UGX ${fmt(-d)}`;
+}
+// shortcut: accepts "150k"/"1.5m"/plain digits (optional leading -), no other arithmetic.
+function parseAmt(s){
+  const m = String(s).trim().toLowerCase().replace(/[, ]/g,'').match(/^(-?\d+(?:\.\d+)?)(k|m)?$/);
+  if (!m) return NaN;
+  return Math.round(parseFloat(m[1]) * (m[2]==='k'?1e3:m[2]==='m'?1e6:1));
+}
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k,v) => { try { localStorage.setItem(k,v); } catch {} };
+
+function bankBalances(){
+  let b = 0, t = 0;
+  for (const x of bank) {
+    const a = Number(x.amount) || 0;
+    if (x.type === 'deposit') b += a;
+    else if (x.type === 'withdraw') b -= a;
+    else if (x.type === 'to-trust') { b -= a; t += a; }
+    else if (x.type === 'from-trust') { b += a; t -= a; }
+    else if (x.type === 'trust-gain') t += a;
+  }
+  return {b, t};
+}
+const seasonStats = id => {
+  const p = payments.filter(x => (x.season||'s1') === id), s = sales.filter(x => (x.season||'s1') === id);
+  const spent = sum(p), revenue = s.reduce((a,x) => a + saleTotal(x), 0);
+  return {spent, revenue, profit: revenue - spent, kg: s.reduce((a,x) => a + (Number(x.kg)||0), 0), p, s};
+};
+
+function renderHero(){
+  if (tab === 'bank') {
+    const {b,t} = bankBalances();
+    $('#hero').innerHTML = `
+      <div><div class="eyebrow">In the bank</div><div class="big"><small>UGX</small>${fmt(b)}</div></div>
+      <div><div class="eyebrow">In unit trust</div><div class="big"><small>UGX</small>${fmt(t)}</div></div>
+      <div><div class="eyebrow">Total savings</div><div class="big"><small>UGX</small>${fmt(b+t)}</div></div>`;
+    $('#settle').hidden = true; return;
+  }
+  const st = seasonStats(sid()), estTotal = sum(estimates);
+  $('#hero').innerHTML = `
+    <div><div class="eyebrow">Spent</div><div class="big"><small>UGX</small>${fmt(st.spent)}</div><div class="eyebrow" style="margin-top:4px">of ${fmt(estTotal)} estimated</div></div>
+    <div><div class="eyebrow">Sold</div><div class="big"><small>UGX</small>${fmt(st.revenue)}</div><div class="eyebrow" style="margin-top:4px">${num(st.kg)} kg</div></div>
+    <div><div class="eyebrow">${st.profit<0?'Loss so far':'Profit'}</div><div class="big"><small>UGX</small>${fmt(Math.abs(st.profit))}</div><div class="eyebrow" style="margin-top:4px">${fmt(Math.abs(st.profit)/2)} each</div></div>
+    <div><div class="eyebrow">${esc(names.a)} paid</div><div class="big"><small>UGX</small>${fmt(paid(st.p,'a'))}</div></div>
+    <div><div class="eyebrow">${esc(names.b)} paid</div><div class="big"><small>UGX</small>${fmt(paid(st.p,'b'))}</div></div>`;
+  const s = settleText(st.p), se = $('#settle');
+  se.hidden = !st.p.length;
+  se.textContent = s ? `To even out costs: ${s}` : 'Both of you are even on costs';
+}
+
+function renderBooks(){
+  const S = curSeason(), ro = readOnly(), st = seasonStats(sid());
+  $('#s-name').innerHTML = `${esc(S.name)}<span class="pill ${S.status==='closed'?'closed':''}">${S.status==='closed'?'Closed':'Open'}</span>`;
+  $('#s-note').innerHTML = isCurrent() ? 'The current season.' :
+    `You are looking at a past season. <a href="#" data-back="1">Back to ${esc((seasonList().find(s => s.id===curId)||{}).name || 'current season')}</a>`;
+  const ac = $('#s-acres'); if (document.activeElement !== ac) ac.value = S.acres ?? '';
+  ac.disabled = $('#s-acres-go').disabled = ro;
+  const yt = $('#y-tons'); if (document.activeElement !== yt) yt.value = S.yieldTons ?? '';
+  yt.disabled = $('#y-go').disabled = ro;
+  $('#pay-sec').hidden = ro; $('#sale-card').hidden = ro;
+
+  $('#phases').innerHTML = [1,2,3].map(p => {
+    const l = st.p.filter(x => +x.phase === p), spent = sum(l);
+    const est = sum(estimates.filter(x => +x.phase === p));
+    const pct = est ? Math.min(100, spent/est*100) : (spent?100:0);
+    const s = settleText(l);
+    return `<button class="phase" data-phase="${p}" aria-pressed="${filter==p}">
+      <h3>${PH[p][0]} <span class="muted" style="font-family:var(--body);font-weight:400;font-size:.85rem">· ${PH[p][1]}</span></h3>
+      <div class="nums"><strong>UGX ${fmt(spent)}</strong><span class="muted">of ${fmt(est)} est.</span></div>
+      <div class="track"><div class="fill ${spent>est&&est?'over':''}" style="width:${pct}%"></div></div>
+      <div class="split"><span>${esc(names.a)} ${fmt(paid(l,'a'))}</span><span>${esc(names.b)} ${fmt(paid(l,'b'))}</span></div>
+      <div class="note">${l.length ? (s ? esc(s) : 'Even') : 'No payments yet'}</div></button>`;
+  }).join('') + (() => {
+    const l = st.p.filter(x => +x.phase === 4), yk = (Number(S.yieldTons)||0) * 1000;
+    const pct = yk ? Math.min(100, st.kg/yk*100) : 0;
+    return `<button class="phase" data-phase="4" aria-pressed="${filter==4}">
+      <h3>Phase 4 <span class="muted" style="font-family:var(--body);font-weight:400;font-size:.85rem">· Selling</span></h3>
+      <div class="nums"><strong>UGX ${fmt(st.revenue)}</strong><span class="muted">sold</span></div>
+      <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+      <div class="split"><span>${num(st.kg)} kg sold</span><span>${yk ? 'of ' + num(yk) + ' kg' : 'yield not set'}</span></div>
+      <div class="note">Selling costs: UGX ${fmt(sum(l))}</div></button>`;
+  })();
+
+  $('#chips').innerHTML = ['all',1,2,3,4].map(k =>
+    `<button class="chip" data-chip="${k}" aria-pressed="${filter==k}">${k==='all'?'All phases':PH[k][0]}</button>`).join('');
+
+  const list = st.p.filter(p => filter==='all' || +p.phase == filter);
+  $('#ledger-sum').textContent = list.length ? `${list.length} payment${list.length>1?'s':''} · UGX ${fmt(sum(list))}` : '';
+  $('#ledger').innerHTML = list.length ? list.map(p => `
+    <div class="row">
+      <div class="date muted">${esc(p.date)}</div>
+      <div class="what">${esc(p.item)}<span class="tag">${PH[p.phase]?PH[p.phase][0]:''}</span>
+        <small>${esc(names[p.by] || '')}${p.note ? ' · ' + esc(p.note) : ''}</small></div>
+      <div class="amt">${p.shot ? `<img class="thumb" src="${esc(p.shot)}" alt="Screenshot" loading="lazy" style="cursor:zoom-in"> ` : ''}${fmt(p.amount)}</div>
+      <div>${delBtn('payments', p.id, ro)}</div>
+    </div>`).join('') :
+    `<div class="empty">No payments${filter==='all'?' yet. Add the first one above, with a screenshot if you have it.':' in this phase yet.'}</div>`;
+
+  const yk = (Number(S.yieldTons)||0) * 1000;
+  $('#sell-sum').textContent = st.s.length ? `${st.s.length} sale${st.s.length>1?'s':''}` : '';
+  $('#sell-stats').innerHTML = [
+    ['Yield', S.yieldTons ? `${num(S.yieldTons)} t` : 'Not set'],
+    ['Land', S.acres ? `${num(S.acres)} acres` : 'Not set'],
+    ['Yield per acre', S.yieldTons && S.acres ? `${num(S.yieldTons/S.acres)} t` : '–'],
+    ['Sold', `${num(st.kg)} kg` + (yk ? ` (${Math.round(st.kg/yk*100)}%)` : '')],
+    ['Average price', st.kg ? `UGX ${fmt(st.revenue/st.kg)}/kg` : '–'],
+    ['Revenue', `UGX ${fmt(st.revenue)}`],
+  ].map(([k,v]) => `<div class="stat"><div class="eyebrow">${k}</div><div class="v">${esc(v)}</div></div>`).join('');
+  const sl = [...st.s].sort((a,b) => (b.date||'').localeCompare(a.date||'') || (b.createdAt||0)-(a.createdAt||0));
+  $('#sales').innerHTML = sl.length ? sl.map(x => `
+    <div class="row">
+      <div class="date muted">${esc(x.date)}</div>
+      <div class="what">${num(x.kg)} kg × UGX ${fmt(x.price)}<small>${esc(x.buyer || '')}</small></div>
+      <div class="amt">${fmt(saleTotal(x))}</div>
+      <div>${delBtn('sales', x.id, ro)}</div>
+    </div>`).join('') : `<div class="empty">No sales recorded for this season yet.</div>`;
+
+  const ready = !ro && isCurrent() && S.yieldTons > 0 && st.s.length > 0;
+  const cb = $('#close-btn');
+  cb.disabled = !ready;
+  cb.textContent = armed === 'close' ? 'Yes, close it and start the next season' : 'Close this season';
+  $('#close-note').textContent = S.status === 'closed' ? 'This season is closed. Its records are kept and can no longer be changed.' :
+    !isCurrent() ? 'Go back to the current season to close it.' :
+    ready ? `Closing locks ${S.name} as it is (spent UGX ${fmt(st.spent)}, sold UGX ${fmt(st.revenue)}, ${st.profit<0?'loss':'profit'} UGX ${fmt(Math.abs(st.profit))}) and opens a fresh season.` :
+    'Available once you have entered the yield and at least one sale. Close it only when selling is finished and both of you agree on the books.';
+
+  const sl2 = seasonList();
+  $('#seasons').innerHTML = `<table><thead><tr><th>Season</th><th class="n">Acres</th><th class="n">Yield (t)</th><th class="n">Spent</th><th class="n">Sold</th><th class="n">Profit</th><th></th></tr></thead><tbody>` +
+    sl2.map(s => { const x = seasonStats(s.id);
+      return `<tr><td>${esc(s.name)}<span class="pill ${s.status==='closed'?'closed':''}">${s.status==='closed'?'Closed':'Open'}</span></td><td class="n">${s.acres?num(s.acres):'–'}</td><td class="n">${s.yieldTons?num(s.yieldTons):'–'}</td><td class="n">${fmt(x.spent)}</td><td class="n">${fmt(x.revenue)}</td><td class="n">${fmt(x.profit)}</td><td>${s.id===sid()?'<span class="muted">viewing</span>':`<button class="btn ghost" data-season="${esc(s.id)}">View</button>`}</td></tr>`; }).join('') + `</tbody></table>`;
+
+  const sorted = [...estimates].sort((a,b) => a.phase-b.phase || (a.order||0)-(b.order||0));
+  $('#estimates').innerHTML = sorted.length ? `<table><thead><tr><th>Phase</th><th>Item</th><th class="n">Estimate</th><th class="n">Spent</th></tr></thead><tbody>` +
+    sorted.map(e => {
+      const sp = sum(st.p.filter(p => +p.phase === +e.phase && p.item.trim().toLowerCase() === e.item.toLowerCase()));
+      return `<tr><td>${e.phase}</td><td>${esc(e.item)}${e.detail?` <span class="muted">· ${esc(e.detail)}</span>`:''}</td><td class="n">${fmt(e.amount)}</td><td class="n">${sp?fmt(sp):'–'}</td></tr>`;
+    }).join('') + `</tbody></table>` : `<div class="empty">No estimates loaded.</div>`;
+
+  $('#items').innerHTML = [...new Set(estimates.map(e => e.item))].map(i => `<option value="${esc(i)}">`).join('');
+  const sel = $('#f-by'), cur = sel.value;
+  sel.innerHTML = `<option value="a">${esc(names.a)}</option><option value="b">${esc(names.b)}</option>`;
+  sel.value = cur || lsGet('by') || 'a';
+}
+const delBtn = (col, id, ro) => ro ? '' :
+  `<button class="btn ghost ${armed===col+':'+id?'armed':''}" data-del="${col}:${esc(id)}">${armed===col+':'+id?'Sure?':'Delete'}</button>`;
+
+function renderBank(){
+  const {b,t} = bankBalances();
+  const list = [...bank].sort((x,y) => (y.date||'').localeCompare(x.date||'') || (y.createdAt||0)-(x.createdAt||0));
+  $('#bank-sum').textContent = list.length ? `Bank ${fmt(b)} · Unit trust ${fmt(t)}` : '';
+  $('#bank-form').hidden = !canWrite;
+  $('#bank-list').innerHTML = list.length ? list.map(x => {
+    const [label, sign] = BT[x.type] || [x.type, 0], a = Number(x.amount)||0;
+    const shown = sign ? (sign > 0 ? '+' : '−') + fmt(a) : fmt(a);
+    return `<div class="row">
+      <div class="date muted">${esc(x.date)}</div>
+      <div class="what">${esc(label)}<small>${esc(x.note || '')}</small></div>
+      <div class="amt ${sign<0||a<0?'neg':''}">${shown}</div>
+      <div>${delBtn('bank', x.id, !canWrite)}</div></div>`;
+  }).join('') : `<div class="empty">Nothing recorded yet. Add your first deposit above.</div>`;
+}
+
+function render(){
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab));
+  $('#view-books').hidden = tab !== 'books'; $('#view-bank').hidden = tab !== 'bank';
+  renderHero();
+  if (tab === 'books') renderBooks(); else renderBank();
+}
+
+async function saveSeason(patch){
+  const {id, ...rest} = curSeason();
+  await db.doc('seasons/' + id).set({...rest, ...patch});
+}
+const fail = (el, err, what) => { el.textContent = `Could not ${what} (${err.code || 'error'}). Check that you signed in with an allowed email.`; };
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-phase],[data-chip],[data-del],[data-tab],[data-season],[data-back],#close-btn'); if (!t) return;
+  if (t.dataset.back) { e.preventDefault(); viewId = null; render(); return; }
+  if (t.dataset.tab) { tab = t.dataset.tab; history.replaceState(null, '', '#' + tab); render(); return; }
+  if (t.dataset.season) { viewId = t.dataset.season === curId ? null : t.dataset.season; filter = 'all'; render(); window.scrollTo({top:0}); return; }
+  if (t.dataset.phase || t.dataset.chip) {
+    const k = t.dataset.phase || t.dataset.chip;
+    filter = (k === 'all' || filter == k) ? 'all' : +k; render(); return;
+  }
+  if (t.id === 'close-btn') {
+    if (armed !== 'close') { armed = 'close'; render(); return; }
+    armed = null; t.disabled = true;
+    try {
+      const old = curSeason(), n = seasonList().length + 1, newId = 's' + Date.now();
+      await db.doc('seasons/' + newId).set({name: 'Season ' + n, status: 'open', createdAt: Date.now()});
+      await db.doc('config/current').set({id: newId});
+      const {id, ...rest} = old;
+      await db.doc('seasons/' + id).set({...rest, status: 'closed', closedAt: Date.now()});
+    } catch (err) { $('#close-note').textContent = 'Could not close the season (' + (err.code || 'error') + ').'; }
+    return;
+  }
+  const [col, id] = t.dataset.del.split(/:(.+)/);
+  if (armed !== t.dataset.del) { armed = t.dataset.del; render(); return; }
+  armed = null;
+  try { await db.collection(col).doc(id).delete(); } catch (err) { $('#status').textContent = 'Could not delete: ' + (err.code || 'error'); }
+});
+
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('#f-msg'), btn = $('#f-go');
+  const amount = parseAmt($('#f-amt').value);
+  if (!(amount > 0)) { msg.textContent = 'Enter the amount as digits, like 150000 or 150k.'; return; }
+  btn.disabled = true; msg.textContent = 'Saving…';
+  try {
+    let shot = null;
+    const file = $('#f-shot').files[0];
+    if (file) shot = await shrink(file);
+    await db.collection('payments').add({
+      season: sid(), date: $('#f-date').value, phase: +$('#f-phase').value, item: $('#f-item').value.trim(),
+      by: $('#f-by').value, amount, note: $('#f-note').value.trim(), shot, createdAt: Date.now()
+    });
+    lsSet('by', $('#f-by').value);
+    ['#f-item','#f-amt','#f-note','#f-shot'].forEach(s => $(s).value = '');
+    msg.textContent = 'Added.';
+  } catch (err) {
+    if (err.message === 'too_large') msg.textContent = 'That image is too large. Try cropping it.'; else fail(msg, err, 'save');
+  } finally { btn.disabled = false; }
+});
+
+$('#sale-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('#s-msg'), btn = $('#s-go');
+  const kg = parseFloat($('#s-kg').value.replace(/,/g,'')), price = parseAmt($('#s-price').value);
+  if (!(kg > 0) || !(price > 0)) { msg.textContent = 'Enter kilograms and a price per kg as plain numbers.'; return; }
+  btn.disabled = true; msg.textContent = 'Saving…';
+  try {
+    await db.collection('sales').add({season: sid(), date: $('#s-date').value, kg, price, buyer: $('#s-buyer').value.trim(), createdAt: Date.now()});
+    ['#s-kg','#s-price','#s-buyer'].forEach(s => $(s).value = '');
+    msg.textContent = 'Added.';
+  } catch (err) { fail(msg, err, 'save'); } finally { btn.disabled = false; }
+});
+
+$('#yield-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = parseFloat($('#y-tons').value);
+  if (!(v > 0)) return;
+  try { await saveSeason({yieldTons: v}); } catch (err) { $('#status').textContent = 'Could not save yield.'; }
+});
+$('#acres-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = parseFloat($('#s-acres').value);
+  if (!(v > 0)) return;
+  try { await saveSeason({acres: v}); } catch (err) { $('#status').textContent = 'Could not save land size.'; }
+});
+
+$('#bank-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('#b-msg'), btn = $('#b-go'), type = $('#b-type').value;
+  const amount = parseAmt($('#b-amt').value);
+  if (!amount || (type !== 'trust-gain' && amount < 0)) { msg.textContent = type === 'trust-gain' ? 'Enter the gain, or the loss with a minus sign.' : 'Enter the amount as a positive number.'; return; }
+  btn.disabled = true; msg.textContent = 'Saving…';
+  try {
+    await db.collection('bank').add({date: $('#b-date').value, type, amount, note: $('#b-note').value.trim(), createdAt: Date.now()});
+    $('#b-amt').value = ''; $('#b-note').value = ''; msg.textContent = 'Added.';
+  } catch (err) { fail(msg, err, 'save'); } finally { btn.disabled = false; }
+});
+
+$('#names-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  try { await db.doc('config/names').set({a:$('#n-a').value.trim(), b:$('#n-b').value.trim()}); } catch (err) { $('#status').textContent = 'Could not save names.'; }
+});
+
+const SEED = [[1,1,"Land",300000,"2 × 300k"],[1,2,"Tractor",200000,"2 acres × 100k"],[1,3,"Oxen",140000,"2 × 70k"],[1,4,"Seeds",600000,"50kg × 2 @ 6k"],[1,5,"Planting",280000,"40 people × 7k"],[1,6,"Urea",160000,"1 × 160k"],[1,7,"Herbicide",100000,""],[1,8,"Fumigator",60000,"2 people × 30k"],[2,1,"Fumigation",300000,"weekly, @ 30k"],[2,2,"Weeding",280000,"2 rounds × 140k"],[3,1,"Labour",400000,""],[3,2,"Car",50000,""],[3,3,"Sacks",30000,""],[3,4,"Labour offloading",50000,""],[3,5,"Machine",100000,"100kg @ 10k"]];
+async function shrink(file){
+  const img = await createImageBitmap(file), k = Math.min(1, 1200 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', 0.7);
+  if (url.length > 900000) throw new Error('too_large');
+  return url;
+}
+document.addEventListener('click', e => {
+  if (!e.target.matches('img.thumb')) return;
+  const v = document.createElement('div');
+  v.style.cssText = 'position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center';
+  const big = new Image(); big.src = e.target.src; big.style.maxHeight = '95%';
+  v.append(big); v.onclick = () => v.remove(); document.body.append(v);
+});
+
+(async () => {
+  const today = new Date().toLocaleDateString('en-CA');
+  ['#f-date','#s-date','#b-date'].forEach(s => $(s).value = today);
+  if (location.hash === '#bank') tab = 'bank';
+  render();
+  $('#signin').onclick = () => firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => alert(e.message));
+  await new Promise(done => firebase.auth().onAuthStateChanged(u => { if (u) done(); }));
+  $('#gate').remove();
+  db = firebase.firestore();
+  const timer = setTimeout(() => { $('#status').textContent = "Can't reach the books yet, showing what was saved earlier."; }, 10000);
+  const ok = snap => { if (!snap.metadata.fromCache) { clearTimeout(timer); $('#status').textContent = 'Click a phase to filter the ledger'; } };
+  const bad = e => { clearTimeout(timer); $('#status').textContent = 'Could not load (' + (e.code||'error') + ').'; };
+  const watch = (col, set, first) => db.collection(col).onSnapshot(s => { set(s.docs.map(d => ({...d.data(), id:d.id}))); render(); if (first) ok(s); }, bad);
+  watch('payments', l => payments = l, true);
+  watch('estimates', l => estimates = l);
+  // First run only: copy the estimates over from the old page
+  db.collection('estimates').get({source:'server'}).then(s => {
+    if (!s.empty) return;
+    SEED.forEach(([phase,order,item,amount,detail]) => db.doc(`estimates/p${phase}-${order}`).set({phase,order,item,amount,detail}));
+  }).catch(() => {});
+  watch('sales', l => sales = l);
+  watch('bank', l => bank = l);
+  watch('seasons', l => seasons = l);
+  db.doc('config/current').onSnapshot(s => { curId = (s.exists && s.data().id) || 's1'; render(); }, bad);
+  db.doc('config/names').onSnapshot(s => {
+    if (s.exists) names = {...names, ...s.data()};
+    if (document.activeElement !== $('#n-a')) { $('#n-a').value = names.a; $('#n-b').value = names.b; }
+    render();
+  }, bad);
+})();
+</script>
+
+</body></html>
